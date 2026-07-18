@@ -1,0 +1,21 @@
+[Unit]
+Description=The Shared Chronicle
+After=network.target
+
+[Service]
+Type=simple
+User=shared-chronicle
+Group=shared-chronicle
+WorkingDirectory=/opt/shared-chronicle
+EnvironmentFile=/etc/shared-chronicle.env
+ExecStart=/usr/bin/node /opt/shared-chronicle/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/shared-chronicle
+
+[Install]
+WantedBy=multi-user.target

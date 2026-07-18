@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1017">
+    <title>The Shared Chronicle</title>
+    <meta name="description" content="Shared campaign chronicles for your D&D parties.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Kalam:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <section id="landing-view" class="landing-view">
+      <header class="site-header">
+        <a class="brand brand-link" href="/" data-home><span class="brand-mark">SC</span><span><small>Party archive</small><strong>The Shared Chronicle</strong></span></a>
+        <button id="landing-admin-button" class="button button-ghost" type="button">Admin</button>
+      </header>
+      <main class="landing-main">
+        <div class="landing-hero">
+          <p class="eyebrow">Every campaign, remembered</p>
+          <h1>Choose your chronicle.</h1>
+          <p>Gather your party's legends, unlikely allies and glorious disasters in one living chronicle.</p>
+          <button id="add-campaign-button" class="button button-primary" type="button">+ Add campaign</button>
+          <span class="ornament-rule" aria-hidden="true">✦ ◆ ✦</span>
+        </div>
+        <section>
+          <div class="section-title"><div><p class="eyebrow">Campaign library</p><h2>Your campaigns</h2></div><span id="campaign-count" class="count-label"></span></div>
+          <div id="campaign-grid" class="campaign-grid" aria-live="polite"></div>
+        </section>
+      </main>
+    </section>
+
+    <section id="player-landing-view" class="landing-view is-hidden">
+      <header class="site-header">
+        <a class="brand brand-link" href="/"><span class="brand-mark">SC</span><span><small>Player invitation</small><strong>The Shared Chronicle</strong></span></a>
+      </header>
+      <main class="landing-main player-landing-main">
+        <div class="landing-hero player-hero">
+          <p class="eyebrow">Choose your identity</p>
+          <h1 id="player-campaign-name">Who enters the chronicle?</h1>
+          <p>Select your character. Everything you add or edit will be recorded in their name.</p>
+        </div>
+        <div id="player-character-grid" class="player-character-grid" aria-live="polite"></div>
+        <button id="choose-dm-button" class="button button-text dm-choice" type="button">I am the DM</button>
+      </main>
+    </section>
+
+    <section id="campaign-view" class="campaign-view is-hidden">
+      <aside class="party-sidebar">
+        <a class="brand brand-link" href="/" data-home><span class="brand-mark">SC</span><span><small>The Shared Chronicle</small><strong id="sidebar-campaign-name"></strong></span></a>
+        <div class="section-heading"><span>The party</span><span class="party-preview-hint">Hover for quick sheet</span></div>
+        <nav id="party-list" class="party-list" aria-label="Party members"></nav>
+        <div class="sidebar-footer">
+          <div id="player-identity" class="player-identity is-hidden">
+            <span>Writing as</span><strong id="player-identity-name"></strong>
+            <button id="edit-own-profile" class="button button-secondary button-full" type="button">Edit my profile</button>
+            <button id="manage-companions" class="button button-secondary button-full" type="button">Manage pets &amp; summons</button>
+            <button id="player-logout" class="button button-text button-full" type="button">Choose another character</button>
+          </div>
+          <button id="admin-button" class="button button-ghost button-full" type="button">Party setup</button>
+          <button class="button button-text button-full" type="button" data-home>← All campaigns</button>
+          <a class="art-credit" href="https://www.nga.gov/artworks/46475-fanciful-landscape" target="_blank" rel="noopener noreferrer">Backdrop: Fanciful Landscape · CC0</a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div class="page-header-copy"><p class="eyebrow">The shared chronicle</p><h1 id="campaign-name"></h1><p id="campaign-description" class="campaign-description"></p><span class="ornament-rule" aria-hidden="true">✦ ◆ ✦</span></div>
+          <div class="header-actions">
+            <button id="book-workspace-button" class="button button-secondary is-hidden" type="button">Campaign book</button>
+            <button id="campaign-edit-button" class="button button-ghost is-hidden" type="button">Campaign settings</button>
+          </div>
+        </header>
+        <section class="campaign-tools">
+          <label class="global-search"><span class="sr-only">Search the whole campaign</span><input id="global-search" type="search" placeholder="Search stories, quests, locations, NPCs and party…"><kbd aria-hidden="true">/</kbd></label>
+          <nav class="campaign-modes" aria-label="Campaign views"><button class="campaign-mode is-active" type="button" data-campaign-mode="chronicle">Chronicle</button><button class="campaign-mode" type="button" data-campaign-mode="quests">Quest board</button><button class="campaign-mode" type="button" data-campaign-mode="locations">Locations</button><button id="bookmarks-mode" class="campaign-mode is-hidden" type="button" data-campaign-mode="bookmarks">★ Bookmarks</button></nav>
+          <span id="sync-status" class="sync-status" role="status"><i></i><span>Connecting…</span></span>
+        </section>
+        <section id="search-results-view" class="directory-view is-hidden"><header class="directory-heading"><div><p class="eyebrow">Across this campaign</p><h2>Search results <span id="search-result-count"></span></h2><p>Grouped by record type. Press Escape to clear your search.</p></div></header><div id="search-result-list" class="search-groups"></div></section>
+        <section id="directory-view" class="directory-view is-hidden"><header class="directory-heading"><div><p id="directory-eyebrow" class="eyebrow"></p><h2 id="directory-title"></h2><p id="directory-description"></p></div><span id="directory-count" class="count-label"></span></header><div id="directory-list" class="directory-grid"></div></section>
+        <section id="chronicle-view" class="chronicle-columns">
+          <section class="chronicle-column story-column">
+            <header class="column-heading"><div><p class="eyebrow">✦ The unfolding tale</p><h2>Story Details <span id="story-count">0</span></h2></div><button id="add-story-button" class="button button-primary" type="button">+ Add story</button></header>
+            <div class="filter-bar"><label class="search-field"><span class="sr-only">Search story details</span><input id="story-search" type="search" placeholder="Search story details…"></label><select id="story-filter" aria-label="Filter story details"><option value="all">All entries</option><option value="open">Open threads</option><option value="pinned">Pinned</option><option value="quest">Quests</option><option value="clue">Clues</option><option value="location">Locations</option><option value="lore">Lore</option></select></div>
+            <div id="story-list" class="content-list" aria-live="polite"></div>
+          </section>
+          <section class="chronicle-column npc-column">
+            <header class="column-heading"><div><p class="eyebrow violet">◆ Faces to remember</p><h2>NPCs <span id="npc-count">0</span></h2></div><button id="add-npc-button" class="button button-secondary" type="button">+ Add NPC</button></header>
+            <div class="filter-bar"><label class="search-field"><span class="sr-only">Search NPCs</span><input id="npc-search" type="search" placeholder="Search NPCs…"></label><select id="npc-filter" aria-label="Filter NPCs"><option value="all">All NPCs</option><option value="pinned">Pinned</option><option value="alive">Alive</option><option value="missing">Missing</option><option value="dead">Dead</option></select></div>
+            <div id="npc-list" class="content-list" aria-live="polite"></div>
+          </section>
+        </section>
+      </main>
+      <nav id="mobile-campaign-nav" class="mobile-campaign-nav" aria-label="Campaign navigation"><button class="is-active" type="button" data-campaign-mode="chronicle"><span>✦</span>Chronicle</button><button type="button" data-campaign-mode="quests"><span>⚑</span>Quests</button><button type="button" data-campaign-mode="locations"><span>⌖</span>Locations</button><button class="is-hidden" type="button" data-mobile-bookmarks data-campaign-mode="bookmarks"><span>★</span>Saved</button></nav>
+    </section>
+
+    <dialog id="campaign-dialog" class="modal form-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="campaign-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p id="campaign-dialog-eyebrow" class="eyebrow">New chronicle</p><h2 id="campaign-dialog-heading">Add a campaign</h2><p>Create a separate home for this party, its stories and NPCs.</p></div>
+      <form id="campaign-form" class="stack-form">
+        <input type="hidden" name="id">
+        <label class="field"><span>Campaign name</span><input name="name" maxlength="100" required placeholder="The Ashen Crown"></label>
+        <label class="field"><span>Short subtitle</span><input name="subtitle" maxlength="140" placeholder="A tale of ash, oaths and old gods"></label>
+        <label class="field"><span>Description</span><textarea name="description" maxlength="800" rows="4" placeholder="A short introduction for the party."></textarea></label>
+        <label class="field"><span>Secret Words <small>(optional)</small></span><input name="secretWords" type="password" maxlength="200" autocomplete="new-password" placeholder="Leave blank to keep the current Secret Words"><small>Secret Words are a password that protects the campaign from any Beholder trying to get in. Players enter them before choosing a character, and they are stored as a salted hash.</small></label>
+        <label id="remove-secret-words-field" class="switch-label is-hidden"><input name="removeSecretWords" type="checkbox"><span></span> Remove the current Secret Words</label>
+        <p id="campaign-error" class="form-error" role="alert"></p>
+        <button id="campaign-submit" class="button button-primary button-full" type="submit">Create campaign</button>
+      </form>
+    </dialog>
+
+    <dialog id="secret-words-dialog" class="modal login-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="secret-words-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p class="eyebrow">Protected chronicle</p><h2 id="secret-words-heading">Speak the Secret Words</h2><p>The Secret Words are this campaign's password, keeping out any Beholder trying to get in. Enter them to continue.</p></div>
+      <form id="secret-words-form" class="stack-form">
+        <label class="field"><span>Secret Words</span><input type="password" name="secretWords" maxlength="200" autocomplete="current-password" required autofocus></label>
+        <p id="secret-words-error" class="form-error" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Enter campaign</button>
+      </form>
+    </dialog>
+
+    <dialog id="entry-dialog" class="modal form-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="entry-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p id="entry-eyebrow" class="eyebrow"></p><h2 id="entry-heading"></h2><p id="entry-help"></p></div>
+      <form id="entry-form" class="stack-form">
+        <input type="hidden" name="id">
+        <label class="field"><span id="entry-title-label">Title</span><input name="title" maxlength="120" required></label>
+        <div id="npc-name-suggestions" class="name-suggestions is-hidden" role="listbox" aria-label="Matching NPCs"></div>
+        <label class="field"><span>Description</span><textarea name="summary" maxlength="6000" rows="7" required placeholder="What should the party remember?"></textarea></label>
+        <details class="form-section" open><summary>Record details</summary><div class="form-section-body"><section id="story-tracking-fields" class="tracking-fields">
+          <div class="form-grid two-columns"><label class="field"><span>Entry type</span><select name="entryType"><option value="event">Event</option><option value="quest">Quest</option><option value="clue">Clue</option><option value="location">Location</option><option value="lore">Lore</option><option value="note">Note</option></select></label><label id="story-status-field" class="field"><span>Thread status</span><select name="status"><option value="open">Open</option><option value="resolved">Resolved</option></select></label></div>
+        </section>
+        <section id="npc-tracking-fields" class="tracking-fields is-hidden">
+          <div class="form-grid two-columns"><label class="field"><span>Status</span><select name="npcStatus"><option value="unknown">Unknown</option><option value="alive">Alive</option><option value="missing">Missing</option><option value="dead">Dead</option></select></label><label class="field"><span>Last known location</span><input name="location" maxlength="120" placeholder="The Amber Temple"></label></div>
+          <label class="field"><span>Affiliation</span><input name="affiliation" maxlength="120" placeholder="Harpers, Vallaki council, independent…"></label>
+        </section>
+        <label class="field flourish-field"><span>Visual flourish</span><select name="visualSkin"><option value="">Classic Chronicle</option><option value="parchment">Scribbled parchment</option><option value="magical-note">Magical note</option><option value="druidic-note">Druidic note</option></select><small>Optional. Choose how this individual record should appear.</small></label>
+        </div></details>
+        <details class="form-section"><summary>Linked campaign records</summary><div class="form-section-body"><p class="form-hint">Connect this record to quests, locations, clues or NPCs. Links appear in both directions.</p><div id="linked-record-picker" class="linked-record-picker"></div></div></details>
+        <details class="form-section"><summary>Organisation &amp; visibility</summary><div class="form-section-body"><div class="form-grid two-columns"><label class="field"><span>Tags</span><input name="tags" maxlength="240" placeholder="mystery, faction, urgent"></label><label class="switch-label pin-entry-toggle"><input name="pinned" type="checkbox"><span></span> Pin to the top</label></div>
+        <p id="story-link-help" class="form-hint">Character and NPC names become clickable automatically. Web addresses and Markdown links such as <code>[Old map](https://example.com)</code> are also supported.</p>
+        <label id="entry-visibility-field" class="switch-label visibility-control is-hidden">
+          <input name="hiddenFromPlayers" type="checkbox">
+          <span class="visibility-switch" aria-hidden="true"></span>
+          <span class="visibility-copy"><strong>Hide from players</strong><small>Only the DM will be able to see or edit this entry.</small></span>
+          <b id="entry-visibility-state" class="visibility-state">Visible to players</b>
+        </label></div></details>
+        <p id="entry-error" class="form-error" role="alert"></p>
+        <div class="sticky-form-actions"><button id="entry-submit" class="button button-primary button-full" type="submit"></button></div>
+      </form>
+    </dialog>
+
+    <section id="book-workspace-view" class="book-workspace-page is-hidden">
+      <div class="book-workspace-header">
+        <div><p class="eyebrow">DM only workspace</p><h2 id="book-page-title">Campaign book</h2><p>Read, bookmark locations and keep private preparation notes beside the source.</p></div>
+        <button id="close-book-workspace" class="button button-ghost" type="button">← Back to chronicle</button>
+      </div>
+      <div class="book-workspace-layout">
+        <aside class="book-shortcuts-panel">
+          <form id="book-link-form" class="book-link-form">
+            <label class="field"><span>Book or adventure title</span><input name="title" maxlength="160" required placeholder="Curse of Strahd"></label>
+            <label class="field"><span>5etools book link</span><input name="url" type="url" required placeholder="https://5e.tools/adventure.html#cos"></label>
+            <p id="book-link-error" class="form-error" role="alert"></p>
+            <button class="button button-secondary button-full" type="submit">Save campaign book</button>
+          </form>
+          <div id="book-current" class="book-current is-hidden">
+            <p class="eyebrow">Linked source</p><h3 id="book-current-title"></h3>
+            <a id="book-current-link" class="button button-primary button-full" target="_blank" rel="noopener noreferrer">Open book ↗</a>
+          </div>
+          <div id="book-outline" class="book-outline is-hidden">
+            <div class="book-outline-heading"><div><p class="eyebrow">Smart navigation</p><h3>Book outline</h3></div><span id="book-outline-count" class="outline-count"></span></div>
+            <label class="search-field"><span class="sr-only">Search chapters and sections</span><input id="book-outline-search" type="search" placeholder="Find a chapter or area…"></label>
+            <p id="book-outline-status" class="book-outline-status"></p>
+            <div id="book-outline-list" class="book-outline-list"></div>
+          </div>
+          <div class="book-note-list-heading"><div><p class="eyebrow">Shortcuts</p><h3>Pinned places &amp; notes</h3></div><button id="new-book-note" class="button button-ghost" type="button">+ New</button></div>
+          <label class="search-field"><span class="sr-only">Search book notes</span><input id="book-note-search" type="search" placeholder="Search private notes…"></label>
+          <div id="book-note-list" class="book-note-list"></div>
+        </aside>
+        <section class="book-reader-panel">
+          <form id="book-reader-form" class="book-reader-toolbar">
+            <label class="field"><span>Current 5etools location</span><input id="book-reader-url" type="url" required placeholder="https://5e.tools/adventure.html#..."></label>
+            <button class="button button-secondary" type="submit">Go</button>
+            <a id="book-reader-external" class="button button-ghost" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+          </form>
+          <div class="book-reader-frame-wrap">
+            <iframe id="book-reader-frame" class="book-reader-frame" title="Linked campaign book on 5etools" referrerpolicy="no-referrer" loading="lazy"></iframe>
+            <div id="book-reader-empty" class="book-reader-empty"><span>⌘</span><h3>Link a campaign book</h3><p>The selected book and every saved shortcut will open here.</p></div>
+          </div>
+          <p class="book-reader-hint">5etools is an external site. If it prevents embedded viewing, use “Open in new tab,” then paste the exact location URL here before saving a note.</p>
+        </section>
+        <section class="book-note-editor">
+          <div><p class="eyebrow">Private DM note</p><h3 id="book-note-heading">Add a note</h3><p>Paste the URL from the point currently open in 5etools to create a direct shortcut.</p></div>
+          <form id="book-note-form" class="stack-form compact-form">
+            <input type="hidden" name="id">
+            <label class="field"><span>Note title</span><input name="title" maxlength="160" required placeholder="Dinner with Strahd"></label>
+            <label class="field"><span>Book location</span><input name="location" maxlength="240" placeholder="Chapter 4 — Castle Ravenloft, area K10"></label>
+            <label class="field"><span>Shortcut to this point</span><input name="deepLink" type="url" placeholder="Paste the current 5etools URL"></label>
+            <label class="field"><span>DM notes</span><textarea name="body" maxlength="12000" rows="12" placeholder="Preparations, changes, secrets and reminders…"></textarea></label>
+            <label class="switch-label book-pin-toggle"><input name="pinned" type="checkbox"><span></span> Pin this shortcut to the top</label>
+            <p id="book-note-error" class="form-error" role="alert"></p>
+            <div class="form-actions"><button id="delete-book-note" class="button button-danger is-hidden" type="button">Delete</button><button id="cancel-book-note" class="button button-ghost" type="button">Clear</button><button class="button button-primary" type="submit">Save private note</button></div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <dialog id="login-dialog" class="modal login-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="login-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p class="eyebrow">Admin access</p><h2>Unlock administration</h2><p>Use the admin password configured on the server.</p></div>
+      <form id="login-form" class="stack-form">
+        <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Continue</button>
+      </form>
+    </dialog>
+
+    <dialog id="member-dialog" class="modal member-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="member-dialog" aria-label="Close">×</button>
+      <div class="member-hero"><img id="member-dialog-avatar" class="member-portrait" alt=""><div><p id="member-dialog-kind" class="eyebrow"></p><h2 id="member-dialog-name"></h2><p id="member-dialog-tagline" class="member-tagline"></p></div></div>
+      <dl class="member-details"><div><dt>Level</dt><dd id="member-dialog-level"></dd></div><div><dt>Race</dt><dd id="member-dialog-species"></dd></div></dl>
+      <section id="member-dialog-sheet" class="sheet-insights" hidden><div class="sheet-insights-heading"><div><p class="eyebrow">Core abilities</p><h3>Main stats</h3></div><span id="member-dialog-synced" class="sync-time"></span></div><div id="character-sheet-tabs" class="sheet-tabs" hidden></div><div id="member-dialog-abilities" class="ability-grid"></div></section>
+      <section id="member-hp-section" class="member-hp is-hidden"><div><p class="eyebrow">Companion health</p><h3><span id="member-hp-current">0</span> / <span id="member-hp-max">0</span> HP</h3></div><form id="member-hp-form"><label>Current HP<input name="current" type="number" min="0"></label><label>Temporary HP<input name="temp" type="number" min="0" max="9999"></label><button class="button button-secondary" type="submit">Update HP</button></form><p id="member-hp-note"></p></section>
+      <button id="member-bookmark-button" class="button button-ghost member-sheet-link is-hidden" type="button">☆ Bookmark</button>
+      <a id="member-dialog-link" class="button button-primary member-sheet-link" target="_blank" rel="noopener noreferrer">Open D&amp;D Beyond ↗</a>
+    </dialog>
+
+    <dialog id="backup-admin-dialog" class="modal backup-admin-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="backup-admin-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p class="eyebrow">Host administration</p><h2>Admin Control Panel</h2><p>Manage rolling campaign backups. Each campaign keeps its own backup history and oldest files roll off automatically.</p></div>
+      <form id="backup-settings-form" class="stack-form">
+        <div class="form-grid two-columns">
+          <label class="field"><span>Backups kept per campaign</span><input name="limit" type="number" min="1" max="500" required><small>When this limit is reached, the oldest backup is removed first.</small></label>
+          <label class="field"><span>Automatic backup cadence</span><select name="cadenceHours"><option value="0">Disabled</option><option value="1">Every hour</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Daily</option><option value="72">Every 3 days</option><option value="168">Weekly</option></select><small>Changes also create a backup immediately before campaign data is replaced.</small></label>
+        </div>
+        <p id="backup-schedule-status" class="form-hint"></p>
+        <p id="backup-settings-error" class="form-error" role="alert"></p>
+        <div class="form-actions"><button id="backup-admin-logout" class="button button-ghost" type="button">Sign out</button><button id="create-backup-now" class="button button-secondary" type="button">Back up now</button><button class="button button-primary" type="submit">Save backup settings</button></div>
+      </form>
+      <section class="backup-library"><div class="admin-section-header"><div><h3>Recent backup files</h3><p>Download an offline copy or restore a campaign. Restoring creates a safety backup of the current campaign first.</p></div></div><div id="backup-file-list" class="backup-file-list"></div></section>
+    </dialog>
+
+    <dialog id="admin-dialog" class="admin-modal">
+      <div class="admin-header"><div><p class="eyebrow">Campaign administration</p><h2>Party setup</h2></div><div class="admin-header-actions"><button id="admin-logout" class="button button-ghost" type="button">Sign out</button><button class="icon-button" type="button" data-close-dialog="admin-dialog" aria-label="Close">×</button></div></div>
+      <div class="admin-layout">
+        <section class="admin-roster">
+          <div class="admin-section-header"><div><h3>Roster</h3><p>Use the arrows to change the order.</p></div><div class="admin-section-actions"><button id="resync-sheets-button" class="button button-ghost" type="button">Re-sync sheets</button><button id="new-member-button" class="button button-secondary" type="button">+ Add</button></div></div>
+          <div id="admin-member-list" class="admin-member-list"></div>
+          <section class="player-link-panel">
+            <p class="eyebrow">Player access</p><h3>Character selection link</h3>
+            <p>Create a private link that lets players choose their character, post in that character's name and edit only their own profile.</p>
+            <button id="create-player-link" class="button button-secondary button-full" type="button">Create player link</button>
+            <div id="player-link-result" class="player-link-result is-hidden"><input id="player-link-url" readonly><div><button id="copy-player-link" class="button button-primary" type="button">Copy link</button><button id="rotate-player-link" class="button button-ghost" type="button">Replace</button><button id="revoke-player-link" class="button button-danger" type="button">Revoke</button></div></div>
+          </section>
+        </section>
+        <section class="admin-editor">
+          <div class="admin-section-header"><div><h3 id="member-form-heading">Add party member</h3><p>Characters use large avatars; companions appear under their owner.</p></div></div>
+          <form id="member-form" class="stack-form compact-form">
+            <input type="hidden" name="id">
+            <details class="form-section" open><summary>Source &amp; identity</summary><div class="form-section-body">
+            <fieldset id="character-source-picker" class="source-picker">
+              <legend>Character source</legend>
+              <label><input type="radio" name="characterSource" value="dndbeyond" checked><span><b>Public sheet import</b><small>Synchronise core data from D&amp;D Beyond</small></span></label>
+              <label><input type="radio" name="characterSource" value="manual"><span><b>Manual creation</b><small>Enter and maintain all details yourself</small></span></label>
+            </fieldset>
+            <section id="ddb-import-panel" class="ddb-import-panel">
+              <div><p class="eyebrow">D&amp;D Beyond source</p><h4 id="ddb-import-title">Start with a public character sheet</h4><p id="ddb-import-help">Only public D&amp;D Beyond sheets can be imported automatically.</p></div>
+              <div class="ddb-import-controls"><label class="field"><span>D&amp;D Beyond link</span><input name="dndBeyondUrl" type="text" inputmode="url" placeholder="https://www.dndbeyond.com/characters/123456789"></label><button id="import-sheet-button" class="button button-secondary" type="button">Import public sheet</button></div>
+              <div id="ddb-import-status" class="import-status" aria-live="polite"></div>
+            </section>
+            <div class="form-grid two-columns">
+              <label class="field"><span>Type</span><select name="kind"><option value="player-character">Player character</option><option value="guest">Guest character</option><option value="pet">Pet</option><option value="minion">Minion</option><option value="familiar">Familiar</option><option value="companion">Companion</option></select></label>
+              <label id="owner-field" class="field is-hidden"><span>Owner</span><select name="ownerId"></select></label>
+              <label class="field"><span>Name</span><input name="name" maxlength="80" required data-character-field></label>
+              <label class="field"><span>Player name</span><input name="playerName" maxlength="80"></label>
+              <label class="field"><span>Level</span><input name="level" type="number" min="1" max="30" data-character-field></label>
+              <label class="field"><span>Class(es) / role</span><input name="classes" maxlength="120" data-character-field></label>
+              <label class="field"><span>Species</span><input name="species" maxlength="80" data-character-field></label>
+            </div></div></details>
+            <details class="form-section"><summary>Display &amp; status</summary><div class="form-section-body"><label class="field"><span>Tagline</span><input name="tagline" maxlength="180" placeholder="A short description"></label>
+            <label id="companion-hp-field" class="field is-hidden"><span>Maximum HP</span><input name="maxHitPoints" type="number" min="1" max="9999" placeholder="Imported automatically when a sheet is linked"></label>
+            <div class="form-grid two-columns"><label class="field"><span>Avatar URL</span><input name="avatar" data-character-field></label><label class="field file-field"><span>Or upload an avatar</span><input name="avatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div>
+            <div class="toggle-row"><label class="switch-label"><input name="present" type="checkbox" checked><span></span> Currently present</label><label class="switch-label archive-toggle"><input name="archived" type="checkbox"><span></span> Archived</label></div></div></details>
+            <p id="member-error" class="form-error" role="alert"></p>
+            <div class="form-actions"><button id="remove-member-button" class="button button-danger is-hidden" type="button">Remove from party</button><button id="cancel-member-edit" class="button button-ghost" type="button">Clear form</button><button id="member-submit" class="button button-primary" type="submit">Save changes</button></div>
+          </form>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="profile-dialog" class="modal form-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="profile-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p class="eyebrow">Your character</p><h2>Edit my profile</h2><p>These details appear in the party sidebar and character card.</p></div>
+      <form id="profile-form" class="stack-form">
+        <label class="field"><span>Character name</span><input name="name" maxlength="80" required></label>
+        <div class="form-grid two-columns"><label class="field"><span>Player name</span><input name="playerName" maxlength="80"></label><label class="field"><span>Species</span><input name="species" maxlength="80"></label><label class="field"><span>Class(es)</span><input name="classes" maxlength="120"></label><label class="field"><span>Level</span><input name="level" type="number" min="1" max="30"></label></div>
+        <label class="field"><span>Tagline</span><input name="tagline" maxlength="180"></label>
+        <label class="field"><span>Avatar URL</span><input name="avatar" type="url"></label>
+        <label class="field file-field"><span>Or upload an avatar</span><input name="avatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+        <label class="field"><span>D&amp;D Beyond or external sheet link</span><input name="dndBeyondUrl" type="url"></label>
+        <label class="switch-label"><input name="present" type="checkbox"><span></span> Currently present</label>
+        <p id="profile-error" class="form-error" role="alert"></p>
+        <button class="button button-primary button-full" type="submit">Save my profile</button>
+      </form>
+    </dialog>
+
+    <dialog id="companion-manager-dialog" class="modal companion-manager-modal">
+      <button class="modal-close icon-button" type="button" data-close-dialog="companion-manager-dialog" aria-label="Close">×</button>
+      <div class="modal-heading"><p class="eyebrow">My controlled tokens</p><h2>Pets &amp; summons</h2><p>Create tokens, link public D&amp;D Beyond characters or monsters, and maintain their HP.</p></div>
+      <div id="player-companion-list" class="player-companion-list"></div>
+      <form id="player-companion-form" class="stack-form">
+        <input name="id" type="hidden">
+        <div class="form-grid two-columns"><label class="field"><span>Token type</span><select name="kind"><option value="pet">Pet</option><option value="minion">Minion</option><option value="familiar">Familiar</option><option value="companion">Companion</option></select></label><label class="field"><span>Token name</span><input name="name" maxlength="80" required></label></div>
+        <label class="field"><span>Public D&amp;D Beyond character or monster</span><span class="inline-input-action"><input name="dndBeyondUrl" type="text" inputmode="url" aria-label="Public D&amp;D Beyond character or monster" placeholder="www.dndbeyond.com/monsters/5195049-goblin-minion"><button id="player-import-companion" class="button button-secondary" type="button">Preview stats</button></span></label>
+        <p id="player-companion-import-status" class="import-status"></p>
+        <div class="form-grid three-columns"><label class="field"><span>Maximum HP</span><input name="maxHitPoints" type="number" min="1" max="9999"></label><label class="field"><span>Current HP</span><input name="currentHitPoints" type="number" min="0" max="9999"></label><label class="field"><span>Temporary HP</span><input name="temporaryHitPoints" type="number" min="0" max="9999"></label></div>
+        <label class="field"><span>Short description</span><input name="tagline" maxlength="180"></label>
+        <div class="form-grid two-columns"><label class="field"><span>Token image URL</span><input name="avatar"></label><label class="field file-field"><span>Or upload token art</span><input name="avatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div>
+        <p id="player-companion-error" class="form-error" role="alert"></p>
+        <div class="form-actions"><button id="delete-player-companion" class="button button-danger is-hidden" type="button">Remove token</button><button id="clear-player-companion" class="button button-ghost" type="button">New token</button><button id="save-player-companion" class="button button-primary" type="submit">Save token</button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
